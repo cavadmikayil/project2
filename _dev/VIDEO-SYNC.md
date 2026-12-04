@@ -25,8 +25,8 @@ Yeni video yoxdursa **heç nə commit olunmur** (boş commit yoxdur).
 
 ### Bir dəfəlik quraşdırma
 
-1. **Settings → Actions → General → Workflow permissions** → **Read and write permissions** seçin və Save edin. (Bu olmasa workflow `main`-ə push edə bilməz.)
-2. Ehtiyat yol üçün (istəyə bağlı): eyni səhifədə **Allow GitHub Actions to create pull requests** işarələyin. `main` qorunan branch-dırsa workflow birbaşa push əvəzinə `video-sync/auto` branch-ından PR açır, siz merge edirsiniz.
+1. Əlavə ayar **tələb olunmur**: workflow öz `permissions:` blokunda yazma icazəsi istəyir və `main`-ə birbaşa push edir. (Yalnız `main` qorunan branch-dırsa və ya təşkilat səviyyəsində yazma icazəsi bağlıdırsa: **Settings → Actions → General → Workflow permissions** → *Read and write permissions*.)
+2. Ehtiyat yol (istəyə bağlı): `main` qorunursa workflow birbaşa push əvəzinə `video-sync/auto` branch-ından PR açır — bunun üçün eyni səhifədə **Allow GitHub Actions to create pull requests** işarələyin, PR-ı siz merge edirsiniz.
 3. **Actions → Video sinxron → Run workflow** ilə ilk dəfə əl ilə işə salın və log-a baxın (`Mənbə: ...`, hər kurs üçün `N video, M yeni`).
 
 Bundan sonra hər 6 saatdan bir özü işləyir.
@@ -123,7 +123,7 @@ Sonra `python3 _dev/build.py check` və commit.
 | Əlamət | Səbəb / həll |
 |---|---|
 | Workflow qırmızıdır: `heç bir playlist oxunmadı` | YouTube səhifə formatı dəyişib və ya runner-ə razılıq səhifəsi gəlib. **`YT_API_KEY` əlavə edin** (yuxarıda) — ən etibarlı həll. |
-| `main-ə birbaşa push alınmadı` | Branch qorunur. PR açılır (2-ci quraşdırma addımı); PR-ı merge edin. |
+| `main-ə birbaşa push alınmadı` | Branch qorunur. PR açılır (2-ci quraşdırma addımı); PR-ı merge edin. Push də, PR də alınmırsa Settings → Actions → General → *Read and write permissions*. |
 | Commit oldu, amma sayt yenilənmədi | `site.yml` işləyirmi? Actions-da baxın. Pages mənbəyi "GitHub Actions" olmalıdır (Settings → Pages). |
 | Cədvəl işləmir | GitHub 60 gün repo fəaliyyəti olmayan layihələrdə `schedule`-u söndürür — Actions səhifəsində "Enable workflow" basın. Cədvəl vaxtı dəqiq deyil, bir neçə dəqiqə gecikə bilər. |
 | Yeni playlist gəlmir | Açar yoxdursa `_dev/video-sync.json`-a əlavə edin; açar varsa `YT_CHANNEL_ID`-ni yoxlayın və playlist-in ictimai olduğundan əmin olun. |

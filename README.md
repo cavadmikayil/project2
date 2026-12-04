@@ -194,7 +194,7 @@ YouTube-a yeni video yükləyəndə `videos.js` özü yenilənir:
 * **Əl ilə (düymə):** Video Dərslər səhifəsində **"Yeni videoları yoxla"** — playlist-lər brauzerdə canlı yoxlanılır, tapılanlar dərhal siyahıya düşür. GitHub Pages-də server olmadığına görə bu videolar yalnız həmin brauzerdə saxlanılır; hamı üçün sayta yuxarıdakı avtomatik sinxron əlavə edir.
 * **Lokal:** `python3 _dev/videos_sync.py --dry-run` (yoxla) / `python3 _dev/videos_sync.py` (yenilə).
 
-Bir dəfəlik quraşdırma (Settings → Actions → "Read and write permissions"), istəyə bağlı YouTube API açarı, yeni playlist əlavə etmək, problemlərin həlli və **backend tələb edən gələcək variantlar** (düymənin hamı üçün birbaşa yazması, push bildiriş): [`_dev/VIDEO-SYNC.md`](_dev/VIDEO-SYNC.md).
+Quraşdırma (əlavə ayar tələb olunmur), istəyə bağlı YouTube API açarı, yeni playlist əlavə etmək, problemlərin həlli və **backend tələb edən gələcək variantlar** (düymənin hamı üçün birbaşa yazması, push bildiriş): [`_dev/VIDEO-SYNC.md`](_dev/VIDEO-SYNC.md).
 
 ### IT terminləri lüğəti
 
