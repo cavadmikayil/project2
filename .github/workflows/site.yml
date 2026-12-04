@@ -28,6 +28,9 @@ jobs:
       - name: Dərslər, ikonlar, kataloq, suallar və daxili linklər
         run: python3 _dev/build.py check
 
+      - name: Video sinxron skriptinin testləri
+        run: python3 _dev/test_videos_sync.py
+
       - name: Build alətləri (Tailwind CLI — package-lock.json ilə, dəqiq versiyalar)
         run: npm ci --prefix _dev --no-audit --no-fund --ignore-scripts
 

@@ -40,6 +40,7 @@ about.html                 Haqqında + Bələdçi (portal necə işləyir) + mə
 lessons/*.html             Dərs səhifələri (hazır, saytda açılan fayllar)
 careers.html               Karyera yolları (məlumat assets/careers.js-dədir)
 videos.html                Video Dərslər — YouTube kursları (siyahı assets/videos.js-dədir)
+assets/video-sync.js       "Yeni videoları yoxla" düyməsi: playlist-ləri brauzerdə canlı skan edir
 tools.html                 Tools səhifəsi (alətlərin siyahısı assets/tools-catalog.js-dədir)
 tools/*.html               Alətlər: quiz, CCNA imtahan simulyatoru, CLI simulyatoru, flashcard-lar,
                            subnet, VLSM, IPv6, wildcard kalkulyatorları, port arayışı
@@ -57,6 +58,8 @@ assets/og/**.jpg           Paylaşım (Open Graph) şəkilləri — hər səhif�
 assets/favicon.svg (+png)  Sayt ikonu
 sitemap.xml, robots.txt    Axtarış sistemləri üçün (build.py yaradır)
 _dev/build.py              Build aləti
+_dev/videos_sync.py         YouTube playlist-lərini oxuyub videos.js-ə yeni videoları əlavə edir (+ test_videos_sync.py, video-sync.json)
+_dev/VIDEO-SYNC.md         Video sinxron bələdçisi: quraşdırma, API açarı, problemlər, backend variantı
 _dev/og.js                 Paylaşım şəkillərinin generatoru (Playwright)
 _dev/lessons/*.html        Dərslərin mənbə faylları (dərsi burada yazırsınız)
 _dev/labs/*.py             CCNA lab tapşırıqları (build dərsə əlavə edir)
@@ -165,7 +168,7 @@ Dərslərdə `"cat": "devops"` yazın. Dərs səhifəsindəki "Portal" düyməsi
 
 ### Video Dərslər (YouTube kursları)
 
-Kurslar və videolar `assets/videos.js`-dədir (13 kurs, 257 video). Fayl Markdown siyahısından yaradılır:
+Kurslar və videolar `assets/videos.js`-dədir (13 kurs). Fayl Markdown siyahısından yaradılır:
 
 ```bash
 python3 _dev/videos_import.py Kurslar.md
@@ -179,9 +182,19 @@ Markdown formatı — hər kurs üçün başlıq, playlist linki və videolar s�
 1. [Videonun adı](https://www.youtube.com/watch?v=VIDEO_ID&list=PL...)
 ```
 
-Kursun qısa adı (linkdə `videos.html#fortigate`), izahı, ikonu, sırası və uyğun dərs vəsaitləri `_dev/videos_import.py`-dəki `COURSE_META` və `ORDER`-dədir. Yeni video çəkəndə siyahını yeniləyib skripti yenidən işlədin.
+Kursun qısa adı (linkdə `videos.html#fortigate`), izahı, ikonu, sırası və uyğun dərs vəsaitləri `_dev/videos_import.py`-dəki `COURSE_META` və `ORDER`-dədir. Yeni video yükləyəndə siyahı **avtomatik** yenilənir (aşağıya bax); Markdown üsulu yalnız sıfırdan və ya kütləvi idxal üçündür.
 
 Hər video öz ID-si ilə ayrıca açılır (YouTube-un playlist funksiyasından asılı deyil); iframe `referrerpolicy="strict-origin-when-cross-origin"` və `origin` ilə yaradılır — YouTube bunları tələb edir, olmasa "Error 153" verir. Tələbə "Növbəti" ilə irəliləyir, "Baxdım" ilə qeyd edir; sona qədər baxılan video avtomatik qeyd olunur və növbəti açılır, portal qaldığı videodan davam edir. Eyni video bir neçə kursdadırsa, "Baxdım" hamısında görünür.
+
+#### Avtomatik video sinxron
+
+YouTube-a yeni video yükləyəndə `videos.js` özü yenilənir:
+
+* **Avtomatik (hamı üçün):** `.github/workflows/video-sync.yml` hər 6 saatdan bir `_dev/videos_sync.py`-ni işlədir, yeni videoları `assets/videos.js`-ə əlavə edib `main`-ə commit edir və saytı yenidən dərc edir. Dərhal üçün: **Actions → Video sinxron → Run workflow**.
+* **Əl ilə (düymə):** Video Dərslər səhifəsində **"Yeni videoları yoxla"** — playlist-lər brauzerdə canlı yoxlanılır, tapılanlar dərhal siyahıya düşür. GitHub Pages-də server olmadığına görə bu videolar yalnız həmin brauzerdə saxlanılır; hamı üçün sayta yuxarıdakı avtomatik sinxron əlavə edir.
+* **Lokal:** `python3 _dev/videos_sync.py --dry-run` (yoxla) / `python3 _dev/videos_sync.py` (yenilə).
+
+Bir dəfəlik quraşdırma (Settings → Actions → "Read and write permissions"), istəyə bağlı YouTube API açarı, yeni playlist əlavə etmək, problemlərin həlli və **backend tələb edən gələcək variantlar** (düymənin hamı üçün birbaşa yazması, push bildiriş): [`_dev/VIDEO-SYNC.md`](_dev/VIDEO-SYNC.md).
 
 ### IT terminləri lüğəti
 
