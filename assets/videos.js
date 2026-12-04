@@ -8,6 +8,7 @@
 // Eyni video bir neçə kursda ola bilər — "Baxdım" qeydi hamısında görünür.
 
 window.VIDEO_CHANNEL = 'https://www.youtube.com/@cavadmikayil/courses';
+window.VIDEO_SYNCED_AT = '2026-12-04T22:43:46Z';
 
 window.VIDEO_COURSES = [
     {
@@ -363,6 +364,13 @@ window.VIDEO_COURSES = [
             { id: "8_bGsH2Y84Q", title: "PRTG Network Monitor – Part 1 | Şəbəkə Monitorinqinə Giriş" },
             { id: "j9DscUyYdY8", title: "PRTG Network Monitor – Part 2 | PRTG Core Serverin Quraşdırılması" },
             { id: "MNRcyR7pZ8U", title: "PRTG Network Monitor – Part 3 | Ümumi Baxış, Menu və Bölmələri, Tövsiyyələrim" },
+            { id: "xHvfVB3ySi8", title: "PRTG Network Monitor – Part 4 | Object Hierarchy, Probe, Devices, Groups & Sensor" },
+            { id: "bn7iQlwesLo", title: "PRTG Network Monitor – Part 5 | Inheritance of Settings" },
+            { id: "brYYsEI5tw8", title: "PRTG Network Monitor – Part 6 | Tags, Dependencies & Scheduling, Maintance Window" },
+            { id: "DwtFIgZXKZA", title: "PRTG Network Monitor – Part 7 | Notifications & Alerts, Alarms, Channel Limits, Logs, Tickets" },
+            { id: "pHhSluVMJKs", title: "PRTG Network Monitor – Part 8 | Access Rights Management, User & Group Access" },
+            { id: "CoD1kq3PKPE", title: "PRTG Network Monitor – Part 9 | Sensor Nədir? Sensor Tipləri" },
+            { id: "7f2hEUsbypI", title: "PRTG Network Monitor – Part 10 | SNMP Sensoru, Necə İşləyir? Trap, Polling" },
         ]
     },
     {
