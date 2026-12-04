@@ -11,6 +11,8 @@ Markdown formatı (hər kurs üçün):
     2. ...
 
 Kursun qısa adı (id), izahı, ikonu və uyğun dərsləri aşağıdakı COURSE_META-dadır (playlist ID-yə görə).
+DİQQƏT: bu skript videos.js-i sıfırdan yazır — avtomatik sinxronla (_dev/videos_sync.py) əlavə olunmuş videolar Markdown-da yoxdursa itir.
+Gündəlik yeni videolar üçün videos_sync.py istifadə edin (bax _dev/VIDEO-SYNC.md); bu skript yalnız kütləvi idxal üçündür.
 Yeni playlist üçün META yoxdursa, ad başlıqdan, ikon "circle-play" götürülür — sonra META-ya əlavə edin.
 """
 import json

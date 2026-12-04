@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!--CSP-->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9misNUcmJp0HnX56YC7vDEEL8n4ABhN7daWiKFo/PZ8=' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self' https://www.youtube.com; frame-src https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eZKUFEjV6y4jV9WVrelXUskmHIbgTpKmxkVunvNtOYk=' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self' https://www.youtube.com; frame-src https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <!--/CSP-->
     <title>Video Dərslər — Cavad Mikayil Təlim Portalı</title>
@@ -42,6 +42,14 @@
         .hub-hero h1 { font-size: 1.9rem; font-weight: 800; line-height: 1.2; }
         .hub-hero .accent { color: #fbbf24; }
         .hub-hero p { color: #d4d4d4; }
+        .sync-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.1rem; }
+        .sync-status { font-size: 0.85rem; color: #a3a3a3; }
+        #sync-btn .icon.spin { animation: sync-spin 0.9s linear infinite; }
+        @keyframes sync-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { #sync-btn .icon.spin { animation: none; } }
+        #sync-result ul { margin: 0.4rem 0 0; padding-left: 1.1rem; list-style: disc; }
+        #sync-result .sync-sub { font-size: 0.85rem; color: #525252; margin-top: 0.4rem; }
+        body.dark-mode #sync-result .sync-sub { color: #a3a3a3; }
         .kicker { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: #fbbf24 !important; margin-bottom: 0.4rem; }
         .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
         .course-card { text-align: left; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.2rem; border: 1px solid #e5e5e5; border-radius: 1rem; background: #ffffff; transition: border-color .15s, transform .15s; }
@@ -147,7 +155,13 @@
             <p class="kicker"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#circle-play"></use></svg> Video Dərslər</p>
             <h1>YouTube kursları — <span class="accent">portalda, sıra ilə</span></h1>
             <p class="mt-3 max-w-3xl">Kursu seçin və videolara burada baxın. Videolar kursdakı ardıcıllıqla gəlir; "Növbəti" ilə irəliləyin, baxdıqlarınızı "Baxdım" ilə qeyd edin. Video sona çatanda avtomatik baxılmış sayılır.</p>
+            <div class="sync-bar">
+                <button type="button" class="btn btn-amber" id="sync-btn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#refresh-cw"></use></svg> Yeni videoları yoxla</button>
+                <span class="sync-status" id="sync-status" role="status" aria-live="polite"></span>
+            </div>
         </section>
+
+        <div id="sync-result" class="note-box mb-6" role="status" aria-live="polite" hidden></div>
 
         <div id="login-note" class="note-box mb-6" hidden>
             <svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#info"></use></svg>
@@ -194,6 +208,7 @@
     <script src="assets/student.js"></script>
     <script src="assets/catalog.js"></script>
     <script src="assets/videos.js"></script>
+    <script src="assets/video-sync.js"></script>
     <script>
         const $ = id => document.getElementById(id);
         const icon = n => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#${n}"></use></svg>`;
@@ -576,6 +591,71 @@
                 if (d && d.getBoundingClientRect().top > innerHeight * 0.5) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         });
+        // ---- "Yeni videoları yoxla": YouTube playlist-lərini brauzerdə skan edir (assets/video-sync.js) ----
+        const fmtDate = d => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+        function syncIdle() {
+            const parts = [];
+            const at = window.VIDEO_SYNCED_AT && new Date(window.VIDEO_SYNCED_AT);
+            if (at && !isNaN(at)) parts.push(`Siyahı ${fmtDate(at)} tarixində yenilənib`);
+            if (window.VideoSync && VideoSync.restored) parts.push(`bu brauzerdə ${VideoSync.restored} yeni video əlavə olunub`);
+            $('sync-status').textContent = parts.join(' · ');
+        }
+        function applySyncResult(res) {
+            res.added.forEach(a => {
+                const c = COURSES.find(x => x.id === a.course && !x.isFav);
+                if (!c || (c.fixed && c.fixed.includes(a.id))) return;
+                if (!c.fixed) c.fixed = [];
+                c.fixed.push(a.id);
+                c.presets.push({ id: a.id, title: a.title });
+                presetTitles[a.id] = a.title;
+            });
+            renderCards();
+            const c = COURSES.find(x => x.id === active);
+            if (c && !c.isFav && res.added.some(a => a.course === c.id)) { ids = idsOf(c); renderList(); renderNow(); }
+        }
+        function showSyncResult(res) {
+            const box = $('sync-result');
+            const title = id => (COURSES.find(x => x.id === id) || {}).title || id;
+            let html;
+            if (res.added.length) {
+                html = `<div><p class="font-semibold text-neutral-900">${res.added.length} yeni video tapıldı</p>
+                    <ul>${res.added.map(a => `<li><strong>${esc(title(a.course))}</strong> — ${esc(a.title)}</li>`).join('')}</ul>
+                    <p class="sync-sub">Bu videolar hələlik yalnız bu brauzerdə görünür. Hamı üçün sayta avtomatik sinxron (hər 6 saatdan bir) əlavə edir.</p></div>`;
+            } else {
+                html = `<div><p class="font-semibold text-neutral-900">Yeni video yoxdur</p><p class="sync-sub">Portaldakı siyahı YouTube playlist-ləri ilə eynidir.</p></div>`;
+            }
+            if (res.failed.length) {
+                html += `<div><p class="sync-sub">${res.failed.length} kurs oxunmadı (${esc(res.failed.map(title).join(', '))}). İnternet bağlantısını və ya reklam bloklayıcını yoxlayıb yenidən cəhd edin.</p></div>`;
+            }
+            box.innerHTML = icon(res.added.length ? 'circle-check' : 'info') + html;
+            box.hidden = false;
+        }
+        const syncBtn = $('sync-btn');
+        let syncing = false;
+        syncBtn.addEventListener('click', async () => {
+            if (syncing || !window.VideoSync) return;
+            syncing = true; syncBtn.disabled = true;
+            const spin = syncBtn.querySelector('.icon');
+            spin.classList.add('spin');
+            $('sync-result').hidden = true;
+            $('sync-status').textContent = 'YouTube-a qoşulur…';
+            try {
+                const res = await VideoSync.run(window.VIDEO_COURSES || [], p => { $('sync-status').textContent = `Yoxlanılır: ${p.done} / ${p.total} kurs`; });
+                applySyncResult(res);
+                showSyncResult(res);
+                $('sync-status').textContent = `Yoxlandı: ${fmtDate(new Date())}`;
+            } catch (e) {
+                $('sync-result').innerHTML = icon('triangle-alert') + `<p class="text-neutral-800">YouTube-a qoşulmaq alınmadı. İnternet bağlantısını və ya reklam bloklayıcını yoxlayıb yenidən cəhd edin.</p>`;
+                $('sync-result').hidden = false;
+                syncIdle();
+            } finally {
+                spin.classList.remove('spin');
+                syncBtn.disabled = false; syncing = false;
+            }
+        });
+        if (!REAL_COUNT) syncBtn.closest('.sync-bar').hidden = true;
+        syncIdle();
+
         $('login-note').hidden = !!Student.current() || !REAL_COUNT;
         if (!REAL_COUNT) renderEmpty();
         else openCourse(location.hash.slice(1), false);

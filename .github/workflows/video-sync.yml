@@ -1,0 +1,64 @@
+# YouTube playlist-lərini oxuyub yeni videoları assets/videos.js-ə əlavə edir və saytı yenidən dərc edir.
+# İşləmə vaxtı: hər 6 saatdan bir; həmçinin Actions → "Video sinxron" → Run workflow ilə dərhal.
+# Ətraflı (quraşdırma, API açarı, problemlərin həlli): _dev/VIDEO-SYNC.md
+name: Video sinxron
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write         # videos.js-i main-ə commit etmək
+  pull-requests: write    # main qorunursa PR açmaq (ehtiyat yol)
+  actions: write          # commit-dən sonra dərc workflow-unu işə salmaq
+
+concurrency:
+  group: video-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Playlist-ləri yoxla və yenilə
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+
+      - name: Sinxron skriptinin testləri
+        run: python3 _dev/test_videos_sync.py
+
+      - name: YouTube playlist-lərini oxu
+        id: sync
+        env:
+          # İstəyə bağlı: Settings → Secrets and variables → Actions. Açar yoxdursa playlist səhifəsi/RSS istifadə olunur.
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CHANNEL_ID: ${{ vars.YT_CHANNEL_ID }}
+        run: python3 _dev/videos_sync.py
+
+      - name: Sayt yoxlamaları (kataloq, ikonlar, linklər)
+        if: steps.sync.outputs.changed == 'true'
+        run: python3 _dev/build.py check
+
+      - name: Commit və dərc
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADDED: ${{ steps.sync.outputs.added }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/videos.js
+          git commit -m "Video siyahısı YouTube ilə sinxronlaşdırıldı (+${ADDED} video)"
+          if git push origin HEAD:main; then
+            # GITHUB_TOKEN ilə edilən push başqa workflow-u özü başlatmır — dərci açıq şəkildə işə salırıq
+            gh workflow run site.yml --ref main
+          else
+            echo "::warning::main-ə birbaşa push alınmadı (qorunan branch?) — PR açılır"
+            git push --force origin HEAD:refs/heads/video-sync/auto
+            gh pr create --base main --head video-sync/auto \
+              --title "Video siyahısı YouTube ilə sinxronlaşdırıldı (+${ADDED} video)" \
+              --body "Avtomatik sinxron: yeni YouTube videoları assets/videos.js-ə əlavə olundu. Merge etdikdən sonra sayt yenilənir." \
+              || echo "::notice::PR artıq açıqdır və ya açıla bilmədi (Settings → Actions → 'Allow GitHub Actions to create pull requests')"
+          fi
